@@ -4,6 +4,7 @@ import { dirname, resolve } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 
 const OPEN_API = 'https://api.bot.qq.com'
+const QQ_GATEWAY_HOSTS = new Set(['api.bot.qq.com', 'api.sgroup.qq.com'])
 const QQ_CONNECTOR = '@tencent-connect/qqbot-connector'
 const QQ_CONNECTOR_VERSION = '1.2.0'
 const GROUP_AND_C2C_EVENT = 1 << 25
@@ -234,7 +235,7 @@ export class TencentApi {
     } catch {
       throw new TencentError('api-invalid-response')
     }
-    if (url.protocol !== 'wss:' || url.host !== 'api.bot.qq.com' || url.username || url.password) {
+    if (url.protocol !== 'wss:' || !QQ_GATEWAY_HOSTS.has(url.host) || url.username || url.password) {
       throw new TencentError('api-invalid-response')
     }
     return url.href

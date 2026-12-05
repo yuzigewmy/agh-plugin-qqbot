@@ -23,10 +23,11 @@ describe('QQ QR binding', () => {
     await expect(flow.next(signal)).resolves.toMatchObject({ state: 'qr' })
     await expect(flow.next(signal)).resolves.toMatchObject({ state: 'qr' })
     callbacks.onSuccess({ appId: 'bot', appSecret: 'synthetic', userOpenid: 'owner' })
-    await expect(flow.next(signal)).resolves.toMatchObject({ state: 'qr' })
+    await expect(flow.next(signal)).resolves.toMatchObject({ state: 'scanned', hint: expect.stringContaining('正在连接') })
     ready.resolve()
-    await vi.waitFor(async () => expect(await flow.next(signal)).toMatchObject({ state: 'scanned' }))
-    await expect(flow.next(signal)).resolves.toMatchObject({ state: 'scanned' })
+    await vi.waitFor(async () => expect(await flow.next(signal)).toMatchObject({
+      state: 'scanned', hint: expect.stringContaining('普通私聊'),
+    }))
     const send = (userOpenid: string, time: number, text: string) => gatewayInput.onMessage({
       userOpenid, text, timestamp: new Date(time).toISOString(), messageId: text, eventId: text,
     })
@@ -42,6 +43,36 @@ describe('QQ QR binding', () => {
       },
     }))
     expect(stop).toHaveBeenCalled()
+  })
+
+  it('reports a gateway timeout without waiting out the entire QR flow', async () => {
+    vi.useFakeTimers()
+    const signal = new AbortController().signal
+    let callbacks!: Parameters<typeof startTencentQr>[0]
+    const stop = vi.fn(async () => {})
+    const flow = beginPairing(signal, {
+      startQr: (input) => { callbacks = input; return () => {} },
+      gateway: {
+        start: ({ signal }) => new Promise((_, reject) => {
+          signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+        }),
+        stop,
+      },
+      now: () => NOW,
+    })
+    try {
+      callbacks.onQr('https://q.qq.com/lite/bind')
+      await expect(flow.next(signal)).resolves.toMatchObject({ state: 'qr' })
+      callbacks.onSuccess({ appId: 'bot', appSecret: 'synthetic', userOpenid: 'owner' })
+      await vi.advanceTimersByTimeAsync(30_000)
+      await expect(flow.next(signal)).resolves.toMatchObject({
+        state: 'failed', code: 'gateway-timeout', message: expect.stringContaining('已完成授权'),
+      })
+      expect(stop).toHaveBeenCalled()
+    } finally {
+      await flow.cancel?.()
+      vi.useRealTimers()
+    }
   })
 
   it('reports a missing local connector before presenting a QR', async () => {

@@ -10,7 +10,7 @@ export const qqbotProvider: ChannelProvider = {
   manifest: manifest as ChannelProvider['manifest'],
   async startAuth(input) {
     if (input.mode !== 'qr') throw new Error('QQ Bot requires QR authorization')
-    return beginPairing(input.signal)
+    return beginPairing(input.signal, { log: input.log })
   },
   credentialAccountKey({ appId }) {
     return appId || undefined

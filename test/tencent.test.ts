@@ -157,6 +157,14 @@ describe('QQ official OpenAPI', () => {
     })
   })
 
+  it('accepts the official legacy WebSocket gateway returned by Tencent', async () => {
+    const request = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ access_token: 'test-token', expires_in: 7200 }))
+      .mockResolvedValueOnce(Response.json({ url: 'wss://api.sgroup.qq.com/websocket' }))
+    await expect(new TencentApi({ fetch: request }).gateway(credentials, signal))
+      .resolves.toBe('wss://api.sgroup.qq.com/websocket')
+  })
+
   it('refuses a discovered gateway that could receive the bot token outside Tencent', async () => {
     const request = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(Response.json({ access_token: 'test-token', expires_in: 7200 }))

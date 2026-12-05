@@ -1,4 +1,4 @@
-import type { ChannelAuthFlow, ChannelAuthStep } from '@agnes/plugin-runtime/channel-contract'
+import type { ChannelAdapterLog, ChannelAuthFlow, ChannelAuthStep } from '@agnes/plugin-runtime/channel-contract'
 import { accountKey, digest } from './identity.js'
 import {
   startTencentQr,
@@ -7,12 +7,15 @@ import {
   type TencentQrCredentials,
 } from './tencent.js'
 
+const GATEWAY_START_TIMEOUT_MS = 30_000
+
 export function beginPairing(
   signal: AbortSignal,
   deps: {
     startQr?: typeof startTencentQr
     gateway?: Pick<TencentGateway, 'start' | 'stop'>
     now?: () => number
+    log?: ChannelAdapterLog
   } = {},
 ): ChannelAuthFlow {
   signal.throwIfAborted()
@@ -52,6 +55,7 @@ export function beginPairing(
       }
       phase = 'message'
       const authorizedAt = now()
+      push({ state: 'scanned', hint: 'QQ 已完成授权，正在连接机器人网关…' })
       queueMicrotask(() => void waitForMessage(claims, authorizedAt))
     },
     onExpired() {
@@ -87,13 +91,17 @@ export function beginPairing(
       controller.signal,
       AbortSignal.timeout(Math.max(0, deadline - now())),
     ])
+    const startup = new AbortController()
+    const startupTimer = setTimeout(() => startup.abort(), GATEWAY_START_TIMEOUT_MS)
+    let lastGatewayCode: string | undefined
     const timeout = () => received.resolve(undefined)
     waitSignal.addEventListener('abort', timeout, { once: true })
     try {
       await gateway.start({
         credentials: claims,
-        signal: waitSignal,
-        onState: ({ status }) => {
+        signal: AbortSignal.any([waitSignal, startup.signal]),
+        onState: ({ status, code }) => {
+          if (code) lastGatewayCode = code
           if (status === 'auth-expired' || status === 'disconnected') received.resolve(undefined)
         },
         onMessage(message) {
@@ -106,6 +114,7 @@ export function beginPairing(
           ) received.resolve(message)
         },
       })
+      clearTimeout(startupTimer)
       if (!waitSignal.aborted && phase !== 'finished')
         push({ state: 'scanned', hint: '请在手机 QQ 给刚授权的机器人发一条普通私聊。' })
       const message = await received.promise
@@ -131,10 +140,16 @@ export function beginPairing(
         },
       })
     } catch {
-      finish(waitSignal.aborted
-        ? { state: 'expired', message: '等待 QQ 私聊已超时，请重新绑定。' }
-        : { state: 'failed', code: 'gateway-unavailable', message: '无法连接 QQ 网关，请检查机器人的接入权限。' })
+      if (waitSignal.aborted) {
+        finish({ state: 'expired', message: 'QQ 绑定已结束，请重新绑定。' })
+      } else {
+        deps.log?.warn(`QQ Bot gateway did not become ready: ${lastGatewayCode ?? 'no-ready'}`)
+        finish(startup.signal.aborted
+          ? { state: 'failed', code: 'gateway-timeout', message: 'QQ 已完成授权，但机器人网关连接超时。请检查网络后重试。' }
+          : { state: 'failed', code: 'gateway-unavailable', message: 'QQ 已完成授权，但机器人网关连接失败。请检查机器人的接入权限后重试。' })
+      }
     } finally {
+      clearTimeout(startupTimer)
       waitSignal.removeEventListener('abort', timeout)
       await gateway.stop()
     }

@@ -1,6 +1,6 @@
 {
   "name": "@agnes/channel-qqbot",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "type": "module",
   "license": "Apache-2.0",
   "engines": {
@@ -147,7 +147,8 @@
         "capabilities": {
           "network": [
             "q.qq.com",
-            "api.bot.qq.com"
+            "api.bot.qq.com",
+            "api.sgroup.qq.com"
           ],
           "secrets": [
             "secret://qqbot/*",

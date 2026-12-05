@@ -24,6 +24,7 @@ import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 var OPEN_API = "https://api.bot.qq.com";
+var QQ_GATEWAY_HOSTS = /* @__PURE__ */ new Set(["api.bot.qq.com", "api.sgroup.qq.com"]);
 var QQ_CONNECTOR = "@tencent-connect/qqbot-connector";
 var QQ_CONNECTOR_VERSION = "1.2.0";
 var GROUP_AND_C2C_EVENT = 1 << 25;
@@ -210,7 +211,7 @@ var TencentApi = class {
     } catch {
       throw new TencentError("api-invalid-response");
     }
-    if (url.protocol !== "wss:" || url.host !== "api.bot.qq.com" || url.username || url.password) {
+    if (url.protocol !== "wss:" || !QQ_GATEWAY_HOSTS.has(url.host) || url.username || url.password) {
       throw new TencentError("api-invalid-response");
     }
     return url.href;
@@ -696,9 +697,10 @@ var QQBotAdapter = class {
 };
 
 // src/channel.json
-var channel_default = { id: "qqbot", displayName: "QQ Bot", displayNames: { en: "QQ Bot", "zh-CN": "QQ \u673A\u5668\u4EBA" }, version: "0.1.2", auth: { modes: ["qr"], default: "qr", sessionBinding: true, credentialKeys: ["appId", "appSecret", "ownerOpenid", "firstMessageId", "firstMessageAt", "firstMessageDigest"] }, connection: { modes: ["websocket"], default: "websocket" }, capabilities: { edit: false, card: false, thread: false, attachment: false, reactions: false, typing: false, voice: false }, credentials: { required: ["appId", "appSecret", "ownerOpenid"], optional: ["firstMessageId", "firstMessageAt", "firstMessageDigest"], exposes: [] }, limits: { textChars: 1500, cardBytes: 1, editWindowMs: 0, rate: { perChatPerMin: 20, perAccountPerSec: 10 } }, events: { supported: ["message"] }, icon: "data:image/png;base64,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" };
+var channel_default = { id: "qqbot", displayName: "QQ Bot", displayNames: { en: "QQ Bot", "zh-CN": "QQ \u673A\u5668\u4EBA" }, version: "0.1.3", auth: { modes: ["qr"], default: "qr", sessionBinding: true, credentialKeys: ["appId", "appSecret", "ownerOpenid", "firstMessageId", "firstMessageAt", "firstMessageDigest"] }, connection: { modes: ["websocket"], default: "websocket" }, capabilities: { edit: false, card: false, thread: false, attachment: false, reactions: false, typing: false, voice: false }, credentials: { required: ["appId", "appSecret", "ownerOpenid"], optional: ["firstMessageId", "firstMessageAt", "firstMessageDigest"], exposes: [] }, limits: { textChars: 1500, cardBytes: 1, editWindowMs: 0, rate: { perChatPerMin: 20, perAccountPerSec: 10 } }, events: { supported: ["message"] }, icon: "data:image/png;base64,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" };
 
 // src/pairing.ts
+var GATEWAY_START_TIMEOUT_MS = 3e4;
 function beginPairing(signal, deps = {}) {
   signal.throwIfAborted();
   const controller = new AbortController();
@@ -737,6 +739,7 @@ function beginPairing(signal, deps = {}) {
       }
       phase = "message";
       const authorizedAt = now();
+      push({ state: "scanned", hint: "QQ \u5DF2\u5B8C\u6210\u6388\u6743\uFF0C\u6B63\u5728\u8FDE\u63A5\u673A\u5668\u4EBA\u7F51\u5173\u2026" });
       queueMicrotask(() => void waitForMessage(claims, authorizedAt));
     },
     onExpired() {
@@ -766,13 +769,17 @@ function beginPairing(signal, deps = {}) {
       controller.signal,
       AbortSignal.timeout(Math.max(0, deadline - now()))
     ]);
+    const startup = new AbortController();
+    const startupTimer = setTimeout(() => startup.abort(), GATEWAY_START_TIMEOUT_MS);
+    let lastGatewayCode;
     const timeout = () => received.resolve(void 0);
     waitSignal.addEventListener("abort", timeout, { once: true });
     try {
       await gateway.start({
         credentials: claims,
-        signal: waitSignal,
-        onState: ({ status }) => {
+        signal: AbortSignal.any([waitSignal, startup.signal]),
+        onState: ({ status, code }) => {
+          if (code) lastGatewayCode = code;
           if (status === "auth-expired" || status === "disconnected") received.resolve(void 0);
         },
         onMessage(message2) {
@@ -780,6 +787,7 @@ function beginPairing(signal, deps = {}) {
           if (message2.userOpenid === claims.userOpenid && message2.text.trim() && sentAt >= authorizedAt - 5e3 && sentAt <= now() + 5e3) received.resolve(message2);
         }
       });
+      clearTimeout(startupTimer);
       if (!waitSignal.aborted && phase !== "finished")
         push({ state: "scanned", hint: "\u8BF7\u5728\u624B\u673A QQ \u7ED9\u521A\u6388\u6743\u7684\u673A\u5668\u4EBA\u53D1\u4E00\u6761\u666E\u901A\u79C1\u804A\u3002" });
       const message = await received.promise;
@@ -805,8 +813,14 @@ function beginPairing(signal, deps = {}) {
         }
       });
     } catch {
-      finish(waitSignal.aborted ? { state: "expired", message: "\u7B49\u5F85 QQ \u79C1\u804A\u5DF2\u8D85\u65F6\uFF0C\u8BF7\u91CD\u65B0\u7ED1\u5B9A\u3002" } : { state: "failed", code: "gateway-unavailable", message: "\u65E0\u6CD5\u8FDE\u63A5 QQ \u7F51\u5173\uFF0C\u8BF7\u68C0\u67E5\u673A\u5668\u4EBA\u7684\u63A5\u5165\u6743\u9650\u3002" });
+      if (waitSignal.aborted) {
+        finish({ state: "expired", message: "QQ \u7ED1\u5B9A\u5DF2\u7ED3\u675F\uFF0C\u8BF7\u91CD\u65B0\u7ED1\u5B9A\u3002" });
+      } else {
+        deps.log?.warn(`QQ Bot gateway did not become ready: ${lastGatewayCode ?? "no-ready"}`);
+        finish(startup.signal.aborted ? { state: "failed", code: "gateway-timeout", message: "QQ \u5DF2\u5B8C\u6210\u6388\u6743\uFF0C\u4F46\u673A\u5668\u4EBA\u7F51\u5173\u8FDE\u63A5\u8D85\u65F6\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u540E\u91CD\u8BD5\u3002" } : { state: "failed", code: "gateway-unavailable", message: "QQ \u5DF2\u5B8C\u6210\u6388\u6743\uFF0C\u4F46\u673A\u5668\u4EBA\u7F51\u5173\u8FDE\u63A5\u5931\u8D25\u3002\u8BF7\u68C0\u67E5\u673A\u5668\u4EBA\u7684\u63A5\u5165\u6743\u9650\u540E\u91CD\u8BD5\u3002" });
+      }
     } finally {
+      clearTimeout(startupTimer);
       waitSignal.removeEventListener("abort", timeout);
       await gateway.stop();
     }
@@ -843,7 +857,7 @@ var qqbotProvider = {
   manifest: channel_default,
   async startAuth(input) {
     if (input.mode !== "qr") throw new Error("QQ Bot requires QR authorization");
-    return beginPairing(input.signal);
+    return beginPairing(input.signal, { log: input.log });
   },
   credentialAccountKey({ appId }) {
     return appId || void 0;
