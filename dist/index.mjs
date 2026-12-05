@@ -698,49 +698,7 @@ var QQBotAdapter = class {
 };
 
 // src/channel.json
-var channel_default = {
-  id: "qqbot",
-  displayName: "QQ Bot",
-  displayNames: {
-    en: "QQ Bot",
-    "zh-CN": "QQ \u673A\u5668\u4EBA"
-  },
-  version: "0.1.0",
-  auth: {
-    modes: ["qr"],
-    default: "qr",
-    sessionBinding: true,
-    credentialKeys: ["appId", "appSecret", "ownerOpenid", "firstMessageId", "firstMessageAt", "firstMessageDigest"]
-  },
-  connection: {
-    modes: ["websocket"],
-    default: "websocket"
-  },
-  capabilities: {
-    edit: false,
-    card: false,
-    thread: false,
-    attachment: false,
-    reactions: false,
-    typing: false,
-    voice: false
-  },
-  credentials: {
-    required: ["appId", "appSecret", "ownerOpenid"],
-    optional: ["firstMessageId", "firstMessageAt", "firstMessageDigest"],
-    exposes: []
-  },
-  limits: {
-    textChars: 1500,
-    cardBytes: 1,
-    editWindowMs: 0,
-    rate: {
-      perChatPerMin: 20,
-      perAccountPerSec: 10
-    }
-  },
-  events: { supported: ["message"] }
-};
+var channel_default = { id: "qqbot", displayName: "QQ Bot", displayNames: { en: "QQ Bot", "zh-CN": "QQ \u673A\u5668\u4EBA" }, version: "0.1.1", auth: { modes: ["qr"], default: "qr", sessionBinding: true, credentialKeys: ["appId", "appSecret", "ownerOpenid", "firstMessageId", "firstMessageAt", "firstMessageDigest"] }, connection: { modes: ["websocket"], default: "websocket" }, capabilities: { edit: false, card: false, thread: false, attachment: false, reactions: false, typing: false, voice: false }, credentials: { required: ["appId", "appSecret", "ownerOpenid"], optional: ["firstMessageId", "firstMessageAt", "firstMessageDigest"], exposes: [] }, limits: { textChars: 1500, cardBytes: 1, editWindowMs: 0, rate: { perChatPerMin: 20, perAccountPerSec: 10 } }, events: { supported: ["message"] }, icon: "data:image/png;base64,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" };
 
 // src/pairing.ts
 function beginPairing(signal, deps = {}) {

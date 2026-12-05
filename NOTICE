@@ -5,3 +5,31 @@ Licensed under the Apache License, Version 2.0.
 The channel uses the public Agnes Harness channel contract and Tencent QQ Bot APIs.
 Tencent's optional QQ Bot Connector is loaded from the operator's installation.
 Its code and assets are not included in this package.
+
+QQ channel icon
+assets/qqbot.png is a 96×96 transparent PNG rasterization of the Tencent
+Connect QQ logo at dsh-qqbot revision ae35f7d43adbc08f0cf2aaf33f39759a3f70071e.
+Source: https://github.com/tencent-connect/dsh-qqbot/blob/ae35f7d43adbc08f0cf2aaf33f39759a3f70071e/assets/icons/qq_logo.svg
+The logo is embedded in the installed channel manifest, under the license below.
+
+MIT License
+
+Copyright (c) 2026 Tencent Connect
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

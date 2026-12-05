@@ -20,7 +20,7 @@ NODE_PATH="$qq_connector_dir/node_modules" agh daemon start
 
 ## 消息规则
 
-QQ Bot v0.1.0 支持单个已验证账号的 C2C 私聊文本。QQ 针对每条输入的被动回复窗口为 60 分钟，最多四条。本插件正常每轮发送一条最终回复，超长答复截断后可进 AGH 查阅全文。重新授权前尚未发送的旧回复留在 AGH 会话。AGH 页面发起的任务、运行状态、审批和工具信息只在 AGH 中显示。群聊和富媒体暂未实现。
+QQ Bot v0.1.1 支持单个已验证账号的 C2C 私聊文本。QQ 针对每条输入的被动回复窗口为 60 分钟，最多四条。本插件正常每轮发送一条最终回复，超长答复截断后可进 AGH 查阅全文。重新授权前尚未发送的旧回复留在 AGH 会话。AGH 页面发起的任务、运行状态、审批和工具信息只在 AGH 中显示。群聊和富媒体暂未实现。
 
 - [腾讯 QQ 机器人官方开发文档](https://bot.q.qq.com/wiki/)
 - [QQ WebSocket 接入](https://bot.q.qq.com/wiki/develop/api-v2/dev-prepare/event-emit/websocket.html)
