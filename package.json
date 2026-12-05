@@ -1,0 +1,394 @@
+{
+  "name": "@agnes/channel-qqbot",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24.10",
+    "agh": ">=0.1.0"
+  },
+  "exports": "./dist/index.mjs",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "prepareSdk": "node prepare.mjs",
+    "typecheck": "tsc -p tsconfig.local.json",
+    "test": "vitest run",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "26.4.1",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "vitest": "5.0.3"
+  },
+  "agnes": {
+    "provides": [
+      "channel"
+    ],
+    "hostProvidedExternals": {
+      "@agnes/plugin-runtime/channel-contract": "0.0.0",
+      "@agnes/protocol": "0.0.0"
+    },
+    "plugins": [
+      {
+        "export": "main",
+        "apiRange": "^5.27.0",
+        "id": "ext:agnes.channel-qqbot",
+        "runtime": "in-process",
+        "default": true,
+        "inject": [
+          "profileRuntime",
+          "services",
+          "providers"
+        ],
+        "configReload": "live",
+        "config": {
+          "instances": []
+        },
+        "configSchema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "instances"
+          ],
+          "properties": {
+            "instances": {
+              "type": "array",
+              "maxItems": 32,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "credentialRefs",
+                  "allowFrom",
+                  "requireMention"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                  },
+                  "label": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "shared",
+                      "dedicated"
+                    ]
+                  },
+                  "allowedWorkspaces": {
+                    "type": "array",
+                    "maxItems": 64,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096
+                    }
+                  },
+                  "unboundPolicy": {
+                    "type": "string",
+                    "enum": [
+                      "guide",
+                      "auto-create",
+                      "silent"
+                    ]
+                  },
+                  "workspace": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  },
+                  "agent": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "pattern": "^[a-zA-Z0-9@_./#-]+$"
+                  },
+                  "credentialRefs": {
+                    "type": "object",
+                    "maxProperties": 32,
+                    "additionalProperties": {
+                      "type": "string",
+                      "pattern": "^secret://[a-z0-9-]+/[a-z0-9._-]+$",
+                      "maxLength": 256
+                    }
+                  },
+                  "allowFrom": {
+                    "type": "array",
+                    "maxItems": 1024,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  },
+                  "requireMention": {
+                    "type": "boolean"
+                  },
+                  "config": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "capabilities": {
+          "network": [
+            "q.qq.com",
+            "api.bot.qq.com"
+          ],
+          "secrets": [
+            "secret://qqbot/*",
+            "secret://generic/*"
+          ],
+          "store": true,
+          "managedServices": [
+            {
+              "id": "channel",
+              "scope": "profile",
+              "artifact": {
+                "kind": "in-process"
+              },
+              "listeners": [],
+              "healthPath": "/health",
+              "startupTimeoutMs": 30000,
+              "shutdownTimeoutMs": 5000,
+              "apiVersion": "1.0.0",
+              "requires": []
+            }
+          ],
+          "services": [
+            {
+              "name": "channel.status",
+              "scope": "profile",
+              "kind": "query",
+              "inputSchema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              },
+              "outputSchema": {},
+              "timeoutMs": 30000,
+              "maxResultBytes": 65536
+            },
+            {
+              "name": "channel.configuration",
+              "scope": "profile",
+              "kind": "query",
+              "inputSchema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              },
+              "outputSchema": {},
+              "timeoutMs": 30000,
+              "maxResultBytes": 65536
+            },
+            {
+              "name": "channel.check",
+              "scope": "profile",
+              "kind": "query",
+              "inputSchema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              },
+              "outputSchema": {},
+              "timeoutMs": 30000,
+              "maxResultBytes": 65536
+            },
+            {
+              "name": "channel.retry",
+              "scope": "profile",
+              "kind": "effect",
+              "inputSchema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              },
+              "outputSchema": {},
+              "timeoutMs": 30000,
+              "maxResultBytes": 65536,
+              "effectPolicy": {
+                "isDestructive": true,
+                "isOpenWorld": true,
+                "replay": "never",
+                "requiresApproval": "always",
+                "approvalScopes": []
+              }
+            },
+            {
+              "name": "channel.reconcile",
+              "scope": "profile",
+              "kind": "effect",
+              "inputSchema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              },
+              "outputSchema": {},
+              "timeoutMs": 30000,
+              "maxResultBytes": 65536,
+              "effectPolicy": {
+                "isDestructive": true,
+                "isOpenWorld": true,
+                "replay": "never",
+                "requiresApproval": "always",
+                "approvalScopes": []
+              }
+            },
+            {
+              "name": "channel.configure",
+              "scope": "profile",
+              "kind": "effect",
+              "inputSchema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "instances"
+                ],
+                "properties": {
+                  "instances": {
+                    "type": "array",
+                    "maxItems": 32,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "credentialRefs",
+                        "allowFrom",
+                        "requireMention"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "maxLength": 128
+                        },
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "shared",
+                            "dedicated"
+                          ]
+                        },
+                        "allowedWorkspaces": {
+                          "type": "array",
+                          "maxItems": 64,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4096
+                          }
+                        },
+                        "unboundPolicy": {
+                          "type": "string",
+                          "enum": [
+                            "guide",
+                            "auto-create",
+                            "silent"
+                          ]
+                        },
+                        "workspace": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096
+                        },
+                        "agent": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 512,
+                          "pattern": "^[a-zA-Z0-9@_./#-]+$"
+                        },
+                        "credentialRefs": {
+                          "type": "object",
+                          "maxProperties": 32,
+                          "additionalProperties": {
+                            "type": "string",
+                            "pattern": "^secret://[a-z0-9-]+/[a-z0-9._-]+$",
+                            "maxLength": 256
+                          }
+                        },
+                        "allowFrom": {
+                          "type": "array",
+                          "maxItems": 1024,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          }
+                        },
+                        "requireMention": {
+                          "type": "boolean"
+                        },
+                        "config": {
+                          "type": "object",
+                          "additionalProperties": true
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "outputSchema": {},
+              "timeoutMs": 30000,
+              "maxResultBytes": 65536,
+              "effectPolicy": {
+                "isDestructive": true,
+                "isOpenWorld": true,
+                "replay": "never",
+                "requiresApproval": "always",
+                "approvalScopes": []
+              }
+            }
+          ]
+        },
+        "metadata": {
+          "displayName": "QQ Bot channel",
+          "summary": "QQ Bot direct chats over the official WebSocket gateway.",
+          "locales": {
+            "zh-CN": {
+              "displayName": "QQ 机器人渠道",
+              "summary": "使用腾讯官方长连接的 QQ 机器人私聊渠道。",
+              "description": "将已授权的 QQ 机器人连接到 Agnes Harness 专属私聊会话。"
+            }
+          },
+          "description": "Connect an authorized Tencent QQ Bot to a dedicated Agnes Harness direct chat."
+        }
+      }
+    ],
+    "metadata": {
+      "displayName": "QQ Bot channel",
+      "summary": "QQ Bot direct chats over the official WebSocket gateway.",
+      "locales": {
+        "zh-CN": {
+          "displayName": "QQ 机器人渠道",
+          "summary": "使用腾讯官方长连接的 QQ 机器人私聊渠道。",
+          "description": "将已授权的 QQ 机器人连接到 Agnes Harness 专属私聊会话。"
+        }
+      },
+      "description": "Connect an authorized Tencent QQ Bot to a dedicated Agnes Harness direct chat."
+    }
+  },
+  "description": "QQ Bot direct-chat channel for Agnes Harness.",
+  "homepage": "https://github.com/yuzigewmy/agh-plugin-qqbot",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yuzigewmy/agh-plugin-qqbot.git"
+  }
+}

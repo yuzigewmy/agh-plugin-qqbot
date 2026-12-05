@@ -1,0 +1,43 @@
+{
+  "id": "qqbot",
+  "displayName": "QQ Bot",
+  "displayNames": {
+    "en": "QQ Bot",
+    "zh-CN": "QQ 机器人"
+  },
+  "version": "0.1.0",
+  "auth": {
+    "modes": ["qr"],
+    "default": "qr",
+    "sessionBinding": true,
+    "credentialKeys": ["appId", "appSecret", "ownerOpenid", "firstMessageId", "firstMessageAt", "firstMessageDigest"]
+  },
+  "connection": {
+    "modes": ["websocket"],
+    "default": "websocket"
+  },
+  "capabilities": {
+    "edit": false,
+    "card": false,
+    "thread": false,
+    "attachment": false,
+    "reactions": false,
+    "typing": false,
+    "voice": false
+  },
+  "credentials": {
+    "required": ["appId", "appSecret", "ownerOpenid"],
+    "optional": ["firstMessageId", "firstMessageAt", "firstMessageDigest"],
+    "exposes": []
+  },
+  "limits": {
+    "textChars": 1500,
+    "cardBytes": 1,
+    "editWindowMs": 0,
+    "rate": {
+      "perChatPerMin": 20,
+      "perAccountPerSec": 10
+    }
+  },
+  "events": { "supported": ["message"] }
+}

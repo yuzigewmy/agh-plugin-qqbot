@@ -1,0 +1,7 @@
+QQ Bot channel for Agnes Harness
+Copyright 2026 the AGH QQ Bot channel contributors
+
+Licensed under the Apache License, Version 2.0.
+The channel uses the public Agnes Harness channel contract and Tencent QQ Bot APIs.
+Tencent's optional QQ Bot Connector is loaded from the operator's installation.
+Its code and assets are not included in this package.

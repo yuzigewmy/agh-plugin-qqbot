@@ -1,0 +1,8 @@
+node_modules/
+tsconfig.local.json
+coverage/
+*.tgz
+.env
+.env.*
+*.pem
+*.key
