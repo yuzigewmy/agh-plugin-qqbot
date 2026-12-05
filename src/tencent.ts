@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
-import { pathToFileURL } from 'node:url'
 
 const OPEN_API = 'https://api.bot.qq.com'
 const QQ_CONNECTOR = '@tencent-connect/qqbot-connector'
@@ -47,18 +46,19 @@ export type TencentQrConnector = (
   options: { displayQrCodeToConsole: false; signal: AbortSignal },
 ) => () => void
 
-async function loadQrConnector(): Promise<TencentQrConnector> {
-  const require = createRequire(import.meta.url)
+function loadQrConnector(): TencentQrConnector {
+  const nodeRequire = createRequire(import.meta.url)
   try {
     // Resolve relative to this plugin or NODE_PATH. The pinned package labels its CJS files
     // as ESM, so load the corresponding ESM entry after finding the package.
-    const entry = require.resolve(QQ_CONNECTOR)
+    const entry = nodeRequire.resolve(QQ_CONNECTOR)
     const root = resolve(dirname(entry), '../..')
     const metadata = record(JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')))
     if (metadata?.version !== QQ_CONNECTOR_VERSION || metadata?.name !== QQ_CONNECTOR) {
       throw new TencentError('connector-unavailable')
     }
-    const connector = record(await import(pathToFileURL(resolve(root, 'dist/esm/index.js')).href))?.startQrConnect
+    // Let Node load the SDK's ESM entry and its legacy CommonJS dependencies natively.
+    const connector = record(nodeRequire(resolve(root, 'dist/esm/index.js')))?.startQrConnect
     if (typeof connector === 'function') return connector as TencentQrConnector
   } catch {
     throw new TencentError('connector-unavailable')
@@ -86,11 +86,10 @@ export function startTencentQr(input: QrInput, connector?: TencentQrConnector): 
 
   if (!signal.aborted) {
     input.signal.addEventListener('abort', stop, { once: true })
-    queueMicrotask(async () => {
+    queueMicrotask(() => {
       if (signal.aborted) return
       try {
-        const start = connector ?? await loadQrConnector()
-        if (signal.aborted) return
+        const start = connector ?? loadQrConnector()
         dispose = start({
           onQrDisplayed(url) {
             if (signal.aborted || finished) return
